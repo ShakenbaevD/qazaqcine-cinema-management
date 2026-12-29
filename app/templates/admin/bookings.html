@@ -1,0 +1,28 @@
+{% extends "admin/layout.html" %}
+{% block admin %}
+<h1>Bookings</h1>
+<form class="filters" role="search">
+  <label>Search<input type="search" name="q" value="{{ search }}" placeholder="Name, email or number"></label>
+  <label>Status<select name="status"><option value="">All statuses</option>
+    {% for s in statuses %}<option value="{{ s }}" {% if s == status %}selected{% endif %}>{{ s|capitalize }}</option>{% endfor %}</select></label>
+  <button class="btn main">Find</button>
+</form>
+{% if bookings %}
+<div class="scroll"><table>
+  <thead><tr><th>No.</th><th>Viewer</th><th>Film</th><th>Session</th><th>Seat</th><th>Price</th><th>Status</th><th></th></tr></thead>
+  <tbody>{% for b in bookings %}
+  <tr><td>{{ b.booking_id }}</td><td>{{ b.full_name|en }}<small>{{ b.email }}</small></td><td class="wraps">{{ b.title|en }}</td><td>{{ b.starts_at|day }}, {{ b.starts_at.strftime('%H:%M') }}<small>{{ b.hall|en }} hall</small></td><td>Row {{ b.row_no }}, seat {{ b.seat_no }}</td><td>{{ b.price_kzt|kzt }}</td><td><span class="status {{ b.status }}">{{ b.status|capitalize }}</span></td>
+  <td>{% if b.status == 'reserved' %}{% set url = url_for('admin.change_status', booking_id=b.booking_id, status=status or none, q=search or none, page=page) %}{% set what = 'Booking no. %s, %s.'|format(b.booking_id, b.full_name|en) %}<div class="actions">
+    {{ confirm_button(url, 'Mark as paid', 'Mark this booking as paid?', what ~ ' A ticket will be created. This cannot be undone.', 'main', 'status', 'paid') }}
+    {{ confirm_button(url, 'Cancel', 'Cancel this booking?', what ~ ' The seat will become free.', '', 'status', 'cancelled') }}</div>{% endif %}</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% else %}<div class="empty"><p>No bookings found.</p></div>{% endif %}
+{% if page > 1 or has_next %}
+<nav class="pages" aria-label="Pages">
+  {% if page > 1 %}<a class="btn" href="{{ url_for('admin.bookings', q=search or none, status=status or none, page=page - 1) }}">Newer</a>{% endif %}
+  <span>Page {{ page }}</span>
+  {% if has_next %}<a class="btn" href="{{ url_for('admin.bookings', q=search or none, status=status or none, page=page + 1) }}">Older</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_poster.html" import show with context %}
+{% block title %}My bookings{% endblock %}
+{% macro ticket(b, can_cancel) %}
+<article class="ticket">
+  {{ show(b) }}
+  <div>
+    <h3><a href="{{ url_for('viewer.film', movie_id=b.movie_id) }}">{{ b.title|en }}</a></h3>
+    <p>{{ b.starts_at.strftime('%a') }}, {{ b.starts_at|day }} at {{ b.starts_at.strftime('%H:%M') }}</p>
+    <p>{{ b.hall|en }} hall, row {{ b.row_no }}, seat {{ b.seat_no }}</p>
+    <p><span class="status {{ b.status }}">{{ b.status|capitalize }}</span>, {{ b.price_kzt|kzt }}</p>
+    <p class="soft">Booking no. {{ b.booking_id }}</p>
+    {% if can_cancel and b.status == 'reserved' %}
+    <form method="post" action="{{ url_for('booking.cancel', booking_id=b.booking_id) }}"
+          data-confirm="Cancel this booking?" data-yes="Cancel booking" data-no="Keep it"
+          data-text="{{ b.title|en }}, row {{ b.row_no }}, seat {{ b.seat_no }}. The seat will become free for other people.">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <button class="btn">Cancel booking</button>
+    </form>
+    {% endif %}
+  </div>
+</article>
+{% endmacro %}
+{% block content %}
+<h1>My bookings</h1>
+{% if active %}
+<div class="tickets">{% for b in active %}{{ ticket(b, true) }}{% endfor %}</div>
+{% else %}
+<div class="empty"><p>You have no upcoming bookings.</p><a class="btn main" href="{{ url_for('viewer.films') }}">Choose a film</a></div>
+{% endif %}
+{% if history %}
+<h2 class="later">Past and cancelled</h2>
+<div class="tickets">{% for b in history %}{{ ticket(b, false) }}{% endfor %}</div>
+{% endif %}
+{% endblock %}

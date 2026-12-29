@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% macro confirm_button(action, label, question, text, class='', name='', value='') %}
+<form method="post" action="{{ action }}" data-confirm="{{ question }}" data-text="{{ text }}" data-yes="{{ label }}">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">{% if name %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endif %}
+  <button class="btn small {{ class }}">{{ label }}</button>
+</form>
+{% endmacro %}
+{% block content %}
+<nav class="tabs" aria-label="Admin section">
+  {% for endpoint, label in [('admin.bookings', 'Bookings'), ('admin.films', 'Films'), ('admin.halls', 'Halls'), ('admin.sessions', 'Sessions'), ('admin.viewers', 'Viewers'), ('dashboard.index', 'Dashboard / Analytics')] %}
+  <a href="{{ url_for(endpoint) }}" {% if url_for(endpoint).rstrip('/') in request.path %}aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>
+{% block admin %}{% endblock %}
+{% endblock %}

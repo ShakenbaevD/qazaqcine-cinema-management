@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_poster.html" import show with context %}
+{% block title %}{{ movie.title|en }}{% endblock %}
+{% block content %}
+<section class="film">
+  {% if movie.poster_url %}<img class="backdrop" src="{{ poster(movie.poster_url) }}" alt="" onerror="this.remove()">{% endif %}
+  {{ show(movie, true) }}
+  <div>
+    <h1>{{ movie.title|en }}</h1>
+    <p class="facts"><span>{{ movie.genre|en }}</span><span>{{ movie.release_year }}</span><span>{{ movie.duration_min }} min</span></p>
+  </div>
+  {% if movie.description %}<p class="about">{{ movie.description|en }}</p>{% endif %}
+</section>
+<h2>Sessions</h2>
+{% if shows %}
+<div class="shows">
+  {% for s in shows %}
+  <a class="slot" href="{{ url_for('booking.seats', screening_id=s.screening_id) }}">
+    <p class="soft">{{ s.starts_at.strftime('%A') }}, {{ s.starts_at|day }}</p>
+    <p class="time"><b>{{ s.starts_at.strftime('%H:%M') }}</b><span>{{ s.price_kzt|kzt }}</span></p>
+    <p class="soft"><span>{{ s.hall|en }}</span><span>{{ s.free_seats }} seats free</span></p>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty"><p>There are no upcoming sessions for this film.</p></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "admin/layout.html" %}
+{% from "admin/_fields.html" import field with context %}
+{% block admin %}
+<form class="panel wide" method="post">
+  <h1>{{ 'Edit hall' if hall_id else 'Add hall' }}</h1>
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  {% call field('name', 'Name') %}required{% endcall %}
+  {% if hall_id %}
+  <p class="soft">The seats can't be changed, because bookings refer to them. For another size, add a new hall.</p>
+  {% else %}
+  <div class="pair">
+    {% call field('rows', 'Rows', 'number') %}min="1" max="30" required{% endcall %}
+    {% call field('seats', 'Seats in a row', 'number') %}min="1" max="30" required{% endcall %}
+  </div>
+  {% endif %}
+  <div class="actions"><button class="btn main">Save</button><a class="btn" href="{{ url_for('admin.halls') }}">Cancel</a></div>
+</form>
+{% endblock %}

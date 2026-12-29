@@ -1,0 +1,67 @@
+{% extends "admin/layout.html" %}
+{% macro pct(x) %}{{ '%.1f'|format(x) }}%{% endmacro %}
+{% macro count(x) %}{{ '{:,}'.format(x).replace(',', ' ') }}{% endmacro %}
+{% block admin %}
+<div class="head"><h1>Dashboard</h1><span class="soft">Updated at {{ updated.strftime('%H:%M:%S') }}</span></div>
+<form class="filters dash-filters">
+  <label>From<input type="date" name="from" value="{{ date_from }}" required></label>
+  <label>To<input type="date" name="to" value="{{ date_to }}" required></label>
+  <label>Hall<select name="hall"><option value="">All halls</option>{% for h in halls %}<option value="{{ h.hall_id }}" {% if h.hall_id == hall_id %}selected{% endif %}>{{ h.name|en }}</option>{% endfor %}</select></label>
+  <button class="btn main">Refresh</button>
+</form>
+<p class="soft dash-note">By the day of the session. Seats booked counts reserved and paid bookings; tickets and revenue count paid bookings only.</p>
+{% if error %}
+<div class="empty"><p>{{ error }}</p></div>
+{% elif data.kpi.screenings_count == 0 %}
+<div class="empty"><p>There are no sessions in this period. Choose other dates or another hall.</p></div>
+{% else %}
+{% set k = data.kpi %}
+<div class="kpis">
+  <div><span class="soft">Revenue</span><b>{{ k.revenue_kzt|kzt }}</b></div>
+  <div><span class="soft">Tickets sold</span><b>{{ count(k.tickets_sold) }}</b></div>
+  <div><span class="soft">Seats booked</span><b>{{ count(k.occupied_seats) }}</b></div>
+  <div><span class="soft">Sessions</span><b>{{ k.screenings_count }}</b></div>
+  <div><span class="soft">Seats filled</span><b>{{ pct(k.occupancy_pct) }}</b></div>
+</div>
+<div class="charts">
+  <section class="chart wide">
+    <h2>Seats booked per day</h2>
+    <div id="days" data-unit="seats" data-title="Seats booked per day"
+         data-values="{% for d in data.daily %}{{ d.occupied_seats }} {% endfor %}"
+         data-labels="{% for d in data.daily %}{{ d.day.strftime('%a') }}, {{ d.day|day }};{% endfor %}"></div>
+    <details><summary>Show as a table</summary><div class="scroll"><table><thead><tr><th>Day</th><th class="num">Seats booked</th><th class="num">Revenue</th></tr></thead><tbody>{% for d in data.daily %}<tr><td>{{ d.day.strftime('%a') }}, {{ d.day|day }}</td><td class="num">{{ d.occupied_seats }}</td><td class="num">{{ d.revenue_kzt|kzt }}</td></tr>{% endfor %}</tbody></table></div></details>
+  </section>
+  <section class="chart">
+    <h2>Revenue by film, top 6</h2>
+    {% set top = data.movie_revenue[:6] %}
+    {% set most = top[0].revenue_kzt if top and top[0].revenue_kzt > 0 else 1 %}
+    <div class="bars">
+      {% for f in top %}
+      <div title="{{ f.title|en }}: {{ f.revenue_kzt|kzt }}"><span>{{ f.title|en }}</span><i><u style="width: {{ (f.revenue_kzt / most * 100)|round(1) }}%"></u></i><b>{{ f.revenue_kzt|kzt }}</b></div>
+      {% endfor %}
+    </div>
+  </section>
+  <section class="chart">
+    <h2>Seats filled by hall</h2>
+    {% set busiest = data.hall_occupancy|map(attribute='occupancy_pct')|max %}
+    <div class="bars track">
+      {% for h in data.hall_occupancy %}
+      <div title="{{ h.hall_name|en }}: {{ h.occupied_seats }} of {{ h.total_capacity }} seats"><span>{{ h.hall_name|en }}</span><i><u style="width: {{ (h.occupancy_pct / (busiest if busiest > 0 else 1) * 100)|round(1) }}%"></u></i><b>{{ pct(h.occupancy_pct) }}</b></div>
+      {% endfor %}
+    </div>
+    <p class="soft">The longest bar is the busiest hall. Hover a bar to see booked seats out of all seats.</p>
+  </section>
+</div>
+<h2 class="later">Films in detail</h2>
+<div class="scroll"><table>
+  <thead><tr><th>Film</th><th class="num">Sessions</th><th class="num">Seats booked</th><th class="num">Tickets</th><th class="num">Seats filled</th><th class="num">Revenue</th></tr></thead>
+  <tbody>{% for f in data.movie_table if not f.is_total %}
+  <tr><td class="wraps">{{ f.title|en }}</td><td class="num">{{ f.screenings_count }}</td><td class="num">{{ f.occupied_seats }}</td><td class="num">{{ f.tickets_sold }}</td><td class="num">{{ pct(f.occupancy_pct) }}</td><td class="num">{{ f.revenue_kzt|kzt }}</td></tr>
+  {% endfor %}</tbody>
+  {% for f in data.movie_table if f.is_total %}
+  <tfoot><tr><td>Total</td><td class="num">{{ f.screenings_count }}</td><td class="num">{{ f.occupied_seats }}</td><td class="num">{{ f.tickets_sold }}</td><td class="num">{{ pct(f.occupancy_pct) }}</td><td class="num">{{ f.revenue_kzt|kzt }}</td></tr></tfoot>
+  {% endfor %}
+</table></div>
+<script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+{% endif %}
+{% endblock %}

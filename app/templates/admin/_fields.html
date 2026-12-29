@@ -1,0 +1,5 @@
+{% macro error(name) %}{% if errors[name] %}<small class="err">{{ errors[name] }}</small>{% endif %}{% endmacro %}
+{% macro field(name, label, type='text', hint='') %}
+<label>{{ label }}<input type="{{ type }}" name="{{ name }}" value="{{ form[name] }}" {{ caller() if caller }} {% if errors[name] %}aria-invalid="true"{% endif %}>
+{% if hint %}<small class="soft">{{ hint }}</small>{% endif %}{{ error(name) }}</label>
+{% endmacro %}

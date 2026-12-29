@@ -1,0 +1,13 @@
+{% extends "admin/layout.html" %}
+{% block admin %}
+<div class="head"><h1>Films</h1><a class="btn main" href="{{ url_for('admin.edit_film') }}">Add film</a></div>
+{% if films %}
+<div class="scroll"><table>
+  <thead><tr><th>Film</th><th>Genre</th><th>Year</th><th>Length</th><th>Age</th><th>Upcoming sessions</th><th></th></tr></thead>
+  <tbody>{% for m in films %}
+  <tr><td class="wraps">{{ m.title|en }}{% if m.title|en != m.title %}<small>{{ m.title }}</small>{% endif %}</td><td>{{ m.genre|en }}</td><td>{{ m.release_year }}</td><td>{{ m.duration_min }} min</td><td>{{ m.age_rating or 'Not set' }}</td><td>{{ m.upcoming }}</td>
+  <td><div class="actions"><a class="btn small" href="{{ url_for('admin.edit_film', movie_id=m.movie_id) }}">Edit</a>{{ confirm_button(url_for('admin.delete_film', movie_id=m.movie_id), 'Delete', 'Delete this film?', m.title|en ~ '. This cannot be undone.') }}</div></td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% else %}<div class="empty"><p>There are no films yet.</p></div>{% endif %}
+{% endblock %}

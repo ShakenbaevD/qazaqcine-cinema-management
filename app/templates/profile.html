@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<form class="panel" method="post">
+  <h1>Profile</h1>
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <p><span class="soft">Email</span><br>{{ g.user.email }}</p>
+  <label>Full name<input name="full_name" value="{{ form.full_name }}" autocomplete="name" required {% if errors.full_name %}aria-invalid="true"{% endif %}>
+    {% if errors.full_name %}<small class="err">{{ errors.full_name }}</small>{% endif %}</label>
+  <label>Phone (optional)<input type="tel" name="phone" value="{{ form.phone }}" autocomplete="tel" {% if errors.phone %}aria-invalid="true"{% endif %}>
+    {% if errors.phone %}<small class="err">{{ errors.phone }}</small>{% endif %}</label>
+  <button class="btn main">Save</button>
+</form>
+{% endblock %}

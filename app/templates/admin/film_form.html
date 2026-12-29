@@ -1,0 +1,20 @@
+{% extends "admin/layout.html" %}
+{% from "admin/_fields.html" import field, error with context %}
+{% block admin %}
+<form class="panel wide" method="post">
+  <h1>{{ 'Edit film' if movie_id else 'Add film' }}</h1>
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  {% call field('title', 'Title') %}required{% endcall %}
+  <div class="pair">
+    <label>Genre<select name="genre" required><option value="">Choose</option>{% for g_ in genres %}<option value="{{ g_ }}" {% if form.genre == g_ %}selected{% endif %}>{{ g_|en }}</option>{% endfor %}</select>{{ error('genre') }}</label>
+    <label>Age rating<select name="age_rating"><option value="">Not set</option>{% for r in ratings %}<option {% if form.age_rating == r %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>{{ error('age_rating') }}</label>
+  </div>
+  <div class="pair">
+    {% call field('duration_min', 'Length, minutes', 'number') %}min="1" max="600" required{% endcall %}
+    {% call field('release_year', 'Year', 'number') %}min="1888" max="2100" required{% endcall %}
+  </div>
+  {{ field('poster_url', 'Poster (optional)', hint='A web address, or the name of a file in static/posters.') }}
+  <label>Description (optional)<textarea name="description" rows="4">{{ form.description }}</textarea></label>
+  <div class="actions"><button class="btn main">Save</button><a class="btn" href="{{ url_for('admin.films') }}">Cancel</a></div>
+</form>
+{% endblock %}

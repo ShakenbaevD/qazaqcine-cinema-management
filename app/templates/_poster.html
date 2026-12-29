@@ -1,0 +1,9 @@
+{# With morph=true the browser moves the poster smoothly between the film list and the film page. #}
+{% macro show(movie, morph=false) %}
+<div class="poster" {% if morph %}style="view-transition-name: poster-{{ movie.movie_id }}"{% endif %}>
+  {# The title tile stays underneath, so it shows if the picture is missing or cannot load. #}
+  <div class="noposter" aria-hidden="true"><span>{{ movie.title|en }}</span><small>{{ movie.release_year }}</small></div>
+  {% if movie.poster_url %}<img src="{{ poster(movie.poster_url) }}" alt="" loading="lazy" onerror="this.remove()">{% endif %}
+  {% if movie.age_rating %}<b class="age">{{ movie.age_rating }}</b>{% endif %}
+</div>
+{% endmacro %}

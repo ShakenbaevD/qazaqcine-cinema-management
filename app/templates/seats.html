@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from "_poster.html" import show as poster_tile with context %}
+{% block title %}Choose a seat{% endblock %}
+{% block content %}
+<div class="session">
+  {{ poster_tile(show) }}
+  <div>
+    <h1>{{ show.title|en }}</h1>
+    <p class="soft">{{ show.starts_at.strftime('%A') }}, {{ show.starts_at|day }} at {{ show.starts_at.strftime('%H:%M') }}, {{ show.hall|en }} hall</p>
+    <a href="{{ url_for('viewer.film', movie_id=show.movie_id) }}">Other sessions</a>
+  </div>
+</div>
+{% if hall %}
+<form method="post" class="booking" id="booking" data-price="{{ show.price_kzt|int }}" data-max="{{ max_seats }}"
+      data-confirm="Confirm your booking" data-yes="Book">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <div class="hall" style="--cols: {{ columns }}">
+    <div class="screen">Screen</div>
+    {% for row_no, seats in hall.items() %}
+    <div class="row" role="group" aria-label="Row {{ row_no }}">
+      <span class="soft">{{ row_no }}</span>
+      {% for s in seats %}
+      <label class="seat {% if s.mine %}mine{% elif s.taken %}taken{% endif %}" style="grid-column: {{ s.seat_no + 1 }}">
+        <input type="checkbox" name="seat" value="{{ s.seat_id }}" data-row="{{ row_no }}" data-no="{{ s.seat_no }}" data-name="Row {{ row_no }}, seat {{ s.seat_no }}"
+               aria-label="Row {{ row_no }}, seat {{ s.seat_no }}{% if s.mine %}, already yours{% elif s.taken %}, taken{% endif %}" {% if s.taken %}disabled{% endif %}>
+        <span>{{ s.seat_no }}</span>
+      </label>
+      {% endfor %}
+    </div>
+    {% endfor %}
+    <p class="key"><span><i></i>Free</span><span><i class="picked"></i>Selected</span><span><i class="taken"></i>Taken</span>{% if g.user %}<span><i class="mine"></i>Already yours</span>{% endif %}</p>
+  </div>
+  <div class="side">
+  <section class="view" aria-label="3D view of the hall">
+    <div id="view3d" data-stills="{{ stills|join(' ') }}" data-title="{{ show.title|en }}" data-poster="{{ poster(show.poster_url) if show.poster_url }}">
+      <p>Loading the 3D hall…</p>
+      <div class="over"><button type="button" class="btn small" id="switch3d" hidden>Whole hall</button><button type="button" class="btn small" id="full3d">Full screen</button></div>
+    </div>
+    <p class="soft" id="facts3d">You can also choose seats on the map.</p>
+  </section>
+  <aside class="summary">
+    <h2>Your seats</h2>
+    <ul id="picked"><li class="soft">Choose up to {{ max_seats }} seats on the map.</li></ul>
+    <p class="total"><span>Total</span><b id="total">{{ 0|kzt }}</b></p>
+    {% if g.user and g.user.role == 'admin' %}
+    <p class="soft">Administrators don't book seats. Log in as a viewer to book.</p>
+    {% elif g.user %}
+    <button class="btn main" id="book">Book</button>
+    {% else %}
+    <a class="btn main" href="{{ url_for('auth.login', next=request.path) }}">Log in to book</a>
+    {% endif %}
+    <p class="soft note">One seat costs {{ show.price_kzt|kzt }}. You pay at the cinema.</p>
+  </aside>
+  </div>
+</form>
+<script type="importmap">{"imports": {"three": "{{ url_for('static', filename='vendor/three.module.min.js') }}"}}</script>
+<script type="module">
+  // Without WebGL the seat map still works, so only the 3D block shows a message.
+  import("{{ url_for('static', filename='hall3d.js') }}").catch(e => {
+    console.error(e);
+    document.querySelector('#view3d p').textContent = "The 3D view doesn't work in this browser. You can choose seats on the map.";
+    document.querySelector('#view3d .over').hidden = true;
+  });
+</script>
+{% else %}
+<div class="empty"><p>This hall has no seats yet.</p></div>
+{% endif %}
+{% endblock %}

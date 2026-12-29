@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_poster.html" import show with context %}
+{% block content %}
+{% if movies and not (day or genre or search) %}
+{% set first = movies[0] %}
+<section class="hero">
+  {% if first.poster_url %}<img class="backdrop" src="{{ poster(first.poster_url) }}" alt="" onerror="this.remove()">{% endif %}
+  <div>
+    <p class="lead">Next on screen, {{ first.next_shows[0].strftime('%A') }} at {{ first.next_shows[0].strftime('%H:%M') }}</p>
+    <h2>{{ first.title|en }}</h2>
+    {% if first.description %}<p class="short">{{ first.description|en }}</p>{% endif %}
+    <div class="actions"><a class="btn main" href="{{ url_for('booking.seats', screening_id=first.next_id) }}">Choose seats</a><a class="btn" href="{{ url_for('viewer.film', movie_id=first.movie_id) }}">About the film</a></div>
+  </div>
+  <div class="fan" aria-hidden="true">{% for m in movies[:3]|reverse %}{{ show(m) }}{% endfor %}</div>
+</section>
+{% endif %}
+<h1>Now showing</h1>
+<nav class="dates" aria-label="Date">
+  <a href="{{ url_for('viewer.films', genre=genre or none, q=search or none) }}" {% if not day %}aria-current="true"{% endif %}><b>All</b><span>dates</span></a>
+  {% for d in days %}
+  <a href="{{ url_for('viewer.films', date=d.day, genre=genre or none, q=search or none) }}" {% if d.day == day %}aria-current="true"{% endif %}><b>{{ d.day.day }}</b><span>{{ d.day.strftime('%a') }}</span></a>
+  {% endfor %}
+</nav>
+<form class="filters" role="search">
+  {% if day %}<input type="hidden" name="date" value="{{ day }}">{% endif %}
+  <label>Search<input type="search" name="q" value="{{ search }}" placeholder="Film title"></label>
+  <label>Genre<select name="genre">
+    <option value="">All genres</option>
+    {% for x in genres %}<option value="{{ x.genre }}" {% if x.genre == genre %}selected{% endif %}>{{ x.genre|en }}</option>{% endfor %}
+  </select></label>
+  <button class="btn main">Find</button>
+</form>
+{% if movies %}
+<div class="grid">
+  {% for m in movies %}
+  <a class="card" href="{{ url_for('viewer.film', movie_id=m.movie_id) }}">
+    {{ show(m, true) }}
+    <h2>{{ m.title|en }}</h2>
+    <p class="soft">{{ m.genre|en }}, {{ m.duration_min }} min</p>
+    <p class="next">{% if day %}{% for t in m.next_shows %}<span>{{ t.strftime('%H:%M') }}</span>{% endfor %}{% else %}<span>{{ m.next_shows[0]|day }}, {{ m.next_shows[0].strftime('%H:%M') }}</span>{% endif %}<em>from {{ m.price_from|kzt }}</em></p>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty"><h2>No films found</h2><p>Try another date, genre or title.</p><a class="btn" href="{{ url_for('viewer.films') }}">Show all films</a></div>
+{% endif %}
+{% endblock %}

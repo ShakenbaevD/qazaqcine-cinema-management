@@ -1,0 +1,23 @@
+name: QazaqCine integration tests
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Create local configuration
+        run: python3 scripts/setup_demo.py
+      - name: Build and wait for PostgreSQL and Flask
+        run: docker compose up --build --wait --wait-timeout 150 db web
+      - name: Check the demo site
+        run: curl --fail --silent --show-error http://127.0.0.1:5000/ | grep -q QazaqCine
+      - name: Run SQL and web checks
+        run: docker compose --profile test run --rm --build checks
+      - name: Clean up this CI run
+        if: always()
+        run: docker compose --profile test down --volumes

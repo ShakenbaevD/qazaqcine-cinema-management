@@ -1,0 +1,17 @@
+{% extends "admin/layout.html" %}
+{% from "admin/_fields.html" import field, error with context %}
+{% block admin %}
+<form class="panel wide" method="post">
+  <h1>{{ 'Edit session' if screening_id else 'Add session' }}</h1>
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <label>Film<select name="movie_id" required {% if booked %}disabled{% endif %}><option value="">Choose</option>{% for m in films %}<option value="{{ m.movie_id }}" {% if form.movie_id == m.movie_id|string %}selected{% endif %}>{{ m.title|en }} ({{ m.release_year }})</option>{% endfor %}</select>
+    {% if booked %}<small class="soft">Seats are already booked, so the film can't be changed.</small>{% endif %}{{ error('movie_id') }}</label>
+  <label>Hall<select name="hall_id" required {% if screening_id %}disabled{% endif %}><option value="">Choose</option>{% for h in halls %}<option value="{{ h.hall_id }}" {% if form.hall_id == h.hall_id|string %}selected{% endif %}>{{ h.name|en }}</option>{% endfor %}</select>
+    {% if screening_id %}<small class="soft">For another hall, add a new session.</small>{% endif %}{{ error('hall_id') }}</label>
+  <div class="pair">
+    {% call field('starts_at', 'Starts', 'datetime-local') %}required{% endcall %}
+    {% call field('price', 'Price, ₸', 'number') %}min="0" max="1000000" step="0.01" required{% endcall %}
+  </div>
+  <div class="actions"><button class="btn main">Save</button><a class="btn" href="{{ url_for('admin.sessions') }}">Cancel</a></div>
+</form>
+{% endblock %}

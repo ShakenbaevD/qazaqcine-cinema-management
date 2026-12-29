@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<form class="panel" method="post">
+  <h1>Log in</h1>
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <label>Email<input type="email" name="email" value="{{ email }}" autocomplete="username" required></label>
+  <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+  <button class="btn main">Log in</button>
+  <p>No account yet? <a href="{{ url_for('auth.register') }}">Create one</a></p>
+</form>
+{% endblock %}
